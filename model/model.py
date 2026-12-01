@@ -6,31 +6,31 @@ class Model:
         self._nodes = None
         self._edges = None
         self.G = nx.Graph()
+        self._id_map = {}
 
     def costruisci_grafo(self, threshold):
-        """
-        Costruisce il grafo (self.G) inserendo tutte le Filiali (i nodi) presenti e filtrando i Collegamenti con
-        importo medio per bonifico >= threshold (euro)
-        """
-        # TODO
+        self.G.clear()
+        self._id_map={}
+
+        self._nodes=DAO.get_all_filiali()
+        if self._nodes!=None:
+            for f in self._nodes:
+                self._id_map[f.id]=f
+                self.G.add_node(f)
+
+        self._edges=DAO.get_all_collegamenti()
+        if self._edges!=None:
+            for (id1, id2, media) in self._edges:
+                if media>=threshold:
+                    u=self._id_map[id1]
+                    v=self._id_map[id2]
+                    self.G.add_edge(u, v, weight=media)
 
     def get_num_edges(self):
-        """
-        Restituisce il numero di Collegamenti (edges) del grafo
-        :return: numero di edges del grafo
-        """
-        # TODO
+        return self.G.number_of_edges()
 
     def get_num_nodes(self):
-        """
-        Restituisce il numero di Filiali (nodi) del grafo
-        :return: numero di nodi del grafo
-        """
-        # TODO
+        return self.G.number_of_nodes()
 
     def get_all_edges(self):
-        """
-        Restituisce tutti i Collegamenti (gli edges) con i corrispondenti pesi
-        :return: gli edges del grafo con gli attributi (il weight)
-        """
-        # TODO
+        return self.G.edges(data=True)
